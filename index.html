@@ -33,12 +33,16 @@ figure a { display:block; border:1px solid var(--line); border-radius:6px; overf
 img { display:block; width:100%; height:auto; }
 figcaption { text-align:center; margin-top:7px; font-size:14px; }
 .legend { display:inline-block; width:12px; height:12px; background:#ee7d23; border:1px solid #a65a19; border-radius:2px; vertical-align:baseline; margin-right:7px; }
+.tissue-rois { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr)); gap:14px; margin-top:16px; }
+.tissue-rois img { height:146px; object-fit:contain; }
+.tissue-rois figure p { font-size:14px; }
+.tissue-table { overflow-x:auto; }
 @media(max-width:670px) { .images { grid-template-columns:1fr; } }
 </style>
 </head>
 <body>
 <main>
-<nav aria-label="汇报导航"><a href="#validation">验证指标</a> · <a href="#held-out">保留测试 ROI</a> · <a href="#examples">开发验证 ROI</a></nav>
+<nav aria-label="汇报导航"><a href="#validation">炎症验证指标</a> · <a href="#tissue">组织分割</a> · <a href="#held-out">保留测试 ROI</a> · <a href="#examples">开发验证 ROI</a></nav>
 <header>
 <h1>P429 肾间质炎症分割</h1>
 <p>原始划分为 100 例训练、24 例开发验证、5 例独立保留测试。</p><p>本页的 P429 数值来自 24 例开发验证，其中 23 例有炎症标注，1 例为炎症阴性。</p>
@@ -63,6 +67,51 @@ figcaption { text-align:center; margin-top:7px; font-size:14px; }
 <p>病灶匹配计数为 124 TP、159 FP 和 25 FN。病灶匹配使用 IoU ≥ 0.10 和最小组件面积 50 µm²。</p>
 <p class="note">使用原划分的 2,030 个验证裁块。预测以 FP32 推理、Hann 加权拼接、阈值 0.50 生成，采用单次视图推理。评估范围为裁块覆盖的完整标注 ROI。</p>
 <p><a href="p429/metrics.json">下载汇总指标 JSON</a> · <a href="p429/tissue-error.html#evaluation">P429 评估记录</a></p>
+</section>
+
+<section class="card" aria-labelledby="tissue">
+<h2 id="tissue">组织分割 · P33 SegFormer-B2</h2>
+<p>P33 使用衰减恒等残差连接，在已归档的原 24 例开发验证结果中取得最高的前景 ROI Macro Dice <strong>0.6733</strong>，合并 IFTA 类的 Macro Dice 为 <strong>0.7156</strong>。</p>
+<div class="tissue-table" role="region" aria-label="组织分割指标" tabindex="0">
+<table>
+<thead><tr><th scope="col">Class</th><th scope="col">Cases</th><th scope="col">Dice</th><th scope="col">IoU</th><th scope="col">Precision</th><th scope="col">Recall</th><th scope="col">Specificity</th><th scope="col">Accuracy</th></tr></thead>
+<tbody>
+<tr><th scope="row">Foreground macro</th><td>24</td><td>0.6733</td><td>0.5552</td><td>0.6894</td><td>0.7393</td><td>0.9887</td><td>0.9810</td></tr>
+<tr><th scope="row">Background</th><td>24</td><td>0.9368</td><td>0.8831</td><td>0.9344</td><td>0.9409</td><td>0.8250</td><td>0.9146</td></tr>
+<tr><th scope="row">IFTA</th><td>24</td><td>0.7156</td><td>0.5787</td><td>0.7507</td><td>0.7368</td><td>0.9558</td><td>0.9265</td></tr>
+<tr><th scope="row">Vessel wall</th><td>24</td><td>0.5734</td><td>0.4227</td><td>0.5743</td><td>0.6491</td><td>0.9991</td><td>0.9981</td></tr>
+<tr><th scope="row">Vessel lumen</th><td>24</td><td>0.6152</td><td>0.4738</td><td>0.6605</td><td>0.6343</td><td>0.9998</td><td>0.9995</td></tr>
+<tr><th scope="row">Medulla</th><td>6</td><td>0.8466</td><td>0.7456</td><td>0.8427</td><td>0.8685</td><td>0.9940</td><td>0.9907</td></tr>
+<tr><th scope="row">Capsule</th><td>22</td><td>0.9085</td><td>0.8387</td><td>0.9056</td><td>0.9197</td><td>0.9946</td><td>0.9904</td></tr>
+</tbody>
+</table>
+</div>
+<p class="note">原验证集共 2,030 个裁块。Foreground macro 对病例等权平均。分类型的 Dice、IoU、Precision 和 Recall 只统计标注含该类的病例，Specificity 和 Accuracy 统计全部 24 例。IFTA 包含原称 pre-IFTA 的区域。</p>
+<p><a href="tissue/metrics.json">下载组织分割指标 JSON</a></p>
+<h3>4 个开发验证 ROI</h3>
+<p class="note">在高清查看器中可切换原图、组织标注和预测，缩放时保留原图细节和评估网格上的叠层。</p>
+<div class="tissue-rois">
+<figure>
+<a href="p429/zoom.html?task=tissue&amp;case=roi-01&amp;view=prediction"><img src="p429/roi/roi-01-rgb-preview.webp" loading="lazy" decoding="async" alt="验证 ROI 01 原图"></a>
+<figcaption>验证 ROI 01 · Foreground Dice 0.7589</figcaption>
+<p class="note"><a href="p429/zoom.html?task=tissue&amp;case=roi-01&amp;view=rgb">原图</a> · <a href="p429/zoom.html?task=tissue&amp;case=roi-01&amp;view=annotation">组织标注</a> · <a href="p429/zoom.html?task=tissue&amp;case=roi-01&amp;view=prediction">组织预测</a></p>
+</figure>
+<figure>
+<a href="p429/zoom.html?task=tissue&amp;case=roi-02&amp;view=prediction"><img src="p429/roi/roi-02-rgb-preview.webp" loading="lazy" decoding="async" alt="验证 ROI 02 原图"></a>
+<figcaption>验证 ROI 02 · Foreground Dice 0.7942</figcaption>
+<p class="note"><a href="p429/zoom.html?task=tissue&amp;case=roi-02&amp;view=rgb">原图</a> · <a href="p429/zoom.html?task=tissue&amp;case=roi-02&amp;view=annotation">组织标注</a> · <a href="p429/zoom.html?task=tissue&amp;case=roi-02&amp;view=prediction">组织预测</a></p>
+</figure>
+<figure>
+<a href="p429/zoom.html?task=tissue&amp;case=roi-03&amp;view=prediction"><img src="p429/roi/roi-03-rgb-preview.webp" loading="lazy" decoding="async" alt="验证 ROI 03 原图"></a>
+<figcaption>验证 ROI 03 · Foreground Dice 0.8006</figcaption>
+<p class="note"><a href="p429/zoom.html?task=tissue&amp;case=roi-03&amp;view=rgb">原图</a> · <a href="p429/zoom.html?task=tissue&amp;case=roi-03&amp;view=annotation">组织标注</a> · <a href="p429/zoom.html?task=tissue&amp;case=roi-03&amp;view=prediction">组织预测</a></p>
+</figure>
+<figure>
+<a href="p429/zoom.html?task=tissue&amp;case=roi-04&amp;view=prediction"><img src="p429/roi/roi-04-rgb-preview.webp" loading="lazy" decoding="async" alt="验证 ROI 04 原图"></a>
+<figcaption>验证 ROI 04 · Foreground Dice 0.6126</figcaption>
+<p class="note"><a href="p429/zoom.html?task=tissue&amp;case=roi-04&amp;view=rgb">原图</a> · <a href="p429/zoom.html?task=tissue&amp;case=roi-04&amp;view=annotation">组织标注</a> · <a href="p429/zoom.html?task=tissue&amp;case=roi-04&amp;view=prediction">组织预测</a></p>
+</figure>
+</div>
 </section>
 <section aria-labelledby="held-out"><h2 id="held-out">5 例独立保留测试的 ROI 对照</h2><p class="note"><span class="legend" aria-hidden="true"></span>橙色表示肾间质炎症。展示全部 5 例的原图、人工标注和 P429 预测。点击图片可缩放到组织细节。</p><article class="card example"><h3>保留测试 01</h3><div class="images"><figure><a href="p429/zoom.html?case=test-01&amp;view=rgb" target="_blank" rel="noopener"><img src="p429/test5/test-01-rgb-preview.webp" width="1440" height="827" loading="lazy" decoding="async" alt="保留测试 01，原始 ROI"></a><figcaption>原始 ROI</figcaption></figure><figure><a href="p429/zoom.html?case=test-01&amp;view=annotation" target="_blank" rel="noopener"><img src="p429/test5/test-01-annotation-preview.webp" width="1440" height="827" loading="lazy" decoding="async" alt="保留测试 01，人工标注"></a><figcaption>人工标注</figcaption></figure><figure><a href="p429/zoom.html?case=test-01&amp;view=prediction" target="_blank" rel="noopener"><img src="p429/test5/test-01-prediction-preview.webp" width="1440" height="827" loading="lazy" decoding="async" alt="保留测试 01，P429 预测"></a><figcaption>P429 预测</figcaption></figure></div></article>
 <article class="card example"><h3>保留测试 02</h3><div class="images"><figure><a href="p429/zoom.html?case=test-02&amp;view=rgb" target="_blank" rel="noopener"><img src="p429/test5/test-02-rgb-preview.webp" width="1440" height="908" loading="lazy" decoding="async" alt="保留测试 02，原始 ROI"></a><figcaption>原始 ROI</figcaption></figure><figure><a href="p429/zoom.html?case=test-02&amp;view=annotation" target="_blank" rel="noopener"><img src="p429/test5/test-02-annotation-preview.webp" width="1440" height="908" loading="lazy" decoding="async" alt="保留测试 02，人工标注"></a><figcaption>人工标注</figcaption></figure><figure><a href="p429/zoom.html?case=test-02&amp;view=prediction" target="_blank" rel="noopener"><img src="p429/test5/test-02-prediction-preview.webp" width="1440" height="908" loading="lazy" decoding="async" alt="保留测试 02，P429 预测"></a><figcaption>P429 预测</figcaption></figure></div></article>
