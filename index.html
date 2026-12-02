@@ -78,7 +78,7 @@ body:has(#roi-viewer[open]) { overflow:hidden; }
 </header>
 <section class="card" aria-labelledby="validation">
 <h2 id="validation">炎症分割 · P429 开发验证指标</h2>
-<p>Dice、IoU、Precision 和 Recall 按 23 例有炎症标注的病例等权平均。Specificity 和 Accuracy 统计全部 24 例。</p>
+<p>先把每例切片的预测裁块拼成完整标注 ROI，再逐例计算指标。Dice、IoU、Precision 和 Recall 按 23 例炎症阳性 ROI 等权平均。Specificity 和 Accuracy 按全部 24 例 ROI 等权平均。</p>
 <table>
 <thead><tr><th scope="col">指标</th><th scope="col">病例均值</th><th scope="col">纳入病例</th></tr></thead>
 <tbody><tr><th scope='row'>Dice</th><td>0.6956</td><td>23</td></tr>
@@ -86,10 +86,16 @@ body:has(#roi-viewer[open]) { overflow:hidden; }
 <tr><th scope='row'>Precision</th><td>0.7145</td><td>23</td></tr>
 <tr><th scope='row'>Recall</th><td>0.7400</td><td>23</td></tr>
 <tr><th scope='row'>Specificity</th><td>0.9920</td><td>24</td></tr>
-<tr><th scope='row'>Accuracy</th><td>0.9826</td><td>24</td></tr></tbody>
+<tr><th scope='row'>Accuracy</th><td>0.9826</td><td>24</td></tr>
+<tr><th scope='row'>HD95 (µm)</th><td>594.81（中位数 383.03）</td><td>23</td></tr>
+<tr><th scope='row'>Surface Dice @ 10 µm</th><td>0.4893</td><td>23</td></tr>
+<tr><th scope='row'>Surface Dice @ 20 µm</th><td>0.6408</td><td>23</td></tr>
+<tr><th scope='row'>Surface Dice @ 40 µm</th><td>0.7500</td><td>23</td></tr>
+</tbody>
 </table>
 <p>病灶匹配计数为 124 TP、159 FP 和 25 FN。病灶匹配使用 IoU ≥ 0.10 和最小组件面积 50 µm²。</p>
 <p class="note">使用原划分的 2,030 个验证裁块。预测以 FP32 推理、Hann 加权拼接、阈值 0.50 生成，采用单次视图推理。评估范围为裁块覆盖的完整标注 ROI。</p>
+<p class="note">HD95 为每例预测与标注边界的双向最近距离合并后的第 95 百分位数，越低越好。Surface Dice 衡量落在指定距离容差内的双向边界点比例，越高越好。这两项要求预测和标注都有前景，原验证 23 例符合条件。</p>
 <p><a href="p429/metrics.json" download="p429-metrics.json">下载汇总指标 JSON</a> · <a href="#evaluation">P429 评估记录</a></p>
 </section>
 

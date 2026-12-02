@@ -9,6 +9,14 @@
   "threshold": 0.5,
   "overlap_weighting": "hann",
   "tta": "none",
+  "roi_aggregation": {
+    "scope": "stitched saved-patch annotation ROI per case",
+    "macro": "unweighted mean of eligible case-level scores",
+    "hd95": "95th percentile of pooled bidirectional nearest boundary-pixel distances in micrometres",
+    "surface_dice": "fraction of bidirectional boundary pixels within the stated physical tolerance",
+    "boundary_empty_mask_policy": "undefined when either inflammation mask is empty",
+    "reaggregated_from": "P429S continue FP32 and P609A FP32 per-case clinical metrics, matching all 24 cases"
+  },
   "macro": {
     "accuracy": {
       "mean": 0.982641035082338,
