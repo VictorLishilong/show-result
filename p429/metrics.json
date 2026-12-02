@@ -103,6 +103,23 @@
     "f1": 0.5740740740740741,
     "false_positives_per_mm2": 0.5605613943892213
   },
+  "inflammation_area": {
+    "mean_absolute_error_mm2": 0.16303022693606992,
+    "bias_mm2": -0.06876176335859997,
+    "mean_absolute_error_percentage_points": 0.969589816892913,
+    "valid_cases": 24
+  },
+  "negative_roi_false_positives": {
+    "cases": 1,
+    "fp_pixels": 41770,
+    "fp_area_mm2": 0.0344909797713,
+    "fp_lesions": 6
+  },
+  "metric_audit": {
+    "case_count": 24,
+    "boundary_masks_independently_recomputed": 4,
+    "audit_sha256": "8fbd24c8102a782c43a88d7f4f6428d0c018357c1c713c7fea0cc5b36e96c666"
+  },
   "surface_dice": {
     "10um": {
       "mean": 0.4893215611399975,

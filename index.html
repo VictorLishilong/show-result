@@ -78,7 +78,7 @@ body:has(#roi-viewer[open]) { overflow:hidden; }
 </header>
 <section class="card" aria-labelledby="validation">
 <h2 id="validation">炎症分割 · P429 开发验证指标</h2>
-<p>先把每例切片的预测裁块拼成完整标注 ROI，再逐例计算指标。Dice、IoU、Precision 和 Recall 按 23 例炎症阳性 ROI 等权平均。Specificity 和 Accuracy 按全部 24 例 ROI 等权平均。</p>
+<p>先拼接每例切片的裁块预测，再在有标注且被裁块覆盖的完整 ROI 内逐例评估。Dice、IoU、Precision 和 Recall 按 23 例炎症阳性 ROI 等权平均。Specificity 和 Accuracy 按全部 24 例 ROI 等权平均。</p>
 <table>
 <thead><tr><th scope="col">指标</th><th scope="col">病例均值</th><th scope="col">纳入病例</th></tr></thead>
 <tbody><tr><th scope='row'>Dice</th><td>0.6956</td><td>23</td></tr>
@@ -93,7 +93,20 @@ body:has(#roi-viewer[open]) { overflow:hidden; }
 <tr><th scope='row'>Surface Dice @ 40 µm</th><td>0.7500</td><td>23</td></tr>
 </tbody>
 </table>
-<p>病灶匹配计数为 124 TP、159 FP 和 25 FN。病灶匹配使用 IoU ≥ 0.10 和最小组件面积 50 µm²。</p>
+<h3>病灶检出与炎症面积</h3>
+<table aria-label="P429 病灶和炎症面积指标">
+<thead><tr><th scope="col">指标</th><th scope="col">结果</th><th scope="col">统计范围</th></tr></thead>
+<tbody>
+<tr><th scope="row">Lesion Recall</th><td>83.22%</td><td>124 / 149 个标注病灶</td></tr>
+<tr><th scope="row">Lesion Precision</th><td>43.82%</td><td>124 / 283 个预测病灶</td></tr>
+<tr><th scope="row">Lesion F1</th><td>0.5741</td><td>24 例合计</td></tr>
+<tr><th scope="row">False Positive Lesions / mm²</th><td>0.5606</td><td>159 个误报 / 24 例总评估面积</td></tr>
+<tr><th scope="row">Inflammation Area MAE (mm²)</th><td>0.1630</td><td>24 例等权平均</td></tr>
+<tr><th scope="row">Inflammation Area Bias (mm²)</th><td>−0.0688</td><td>24 例等权平均，预测减标注</td></tr>
+<tr><th scope="row">Inflammation Area Fraction MAE</th><td>0.97 个百分点</td><td>24 例等权平均，分母为逐例评估面积</td></tr>
+</tbody>
+</table>
+<p class="note">病灶为面积至少 50 µm² 的连通区域，按 IoU ≥ 0.10 一对一匹配。共 124 个匹配、159 个误报和 25 个漏检。1 例炎症阴性 ROI 中预测了 6 个误报病灶，阳性预测面积为 0.0345 mm²。</p>
 <p class="note">使用原划分的 2,030 个验证裁块。预测以 FP32 推理、Hann 加权拼接、阈值 0.50 生成，采用单次视图推理。评估范围为裁块覆盖的完整标注 ROI。</p>
 <p class="note">HD95 为每例预测与标注边界的双向最近距离合并后的第 95 百分位数，越低越好。Surface Dice 衡量落在指定距离容差内的双向边界点比例，越高越好。这两项要求预测和标注都有前景，原验证 23 例符合条件。</p>
 <p><a href="p429/metrics.json" download="p429-metrics.json">下载汇总指标 JSON</a> · <a href="#evaluation">P429 评估记录</a></p>
@@ -116,7 +129,7 @@ body:has(#roi-viewer[open]) { overflow:hidden; }
 </tbody>
 </table>
 </div>
-<p class="note">原验证集共 2,030 个裁块。Foreground macro 对病例等权平均。分类型的 Dice、IoU、Precision 和 Recall 只统计标注含该类的病例，Specificity 和 Accuracy 统计全部 24 例。IFTA 包含原称 pre-IFTA 的区域。</p>
+<p class="note">原验证集共 2,030 个裁块。Foreground macro 先在每例 ROI 中对该指标可计算的前景类别取均值，再对 24 例等权平均。分类型的 Cases 为标注含该类的例数，适用于 Dice、IoU、Precision 和 Recall。Specificity 和 Accuracy 统计全部 24 例。IFTA 包含 pre-IFTA。</p>
 <p><a href="tissue/metrics.json" download="p33-metrics.json">下载组织分割指标 JSON</a></p>
 <h3>4 个开发验证 ROI</h3>
 <p class="note">点击展开页内高清查看器，可切换原图、组织标注和预测。</p>
@@ -166,7 +179,7 @@ body:has(#roi-viewer[open]) { overflow:hidden; }
 </div>
 <p>23 例炎症阳性病例中，16 例的 FP 和 FN 都有过半位于 IFTA。</p>
 <h3 id="evaluation">P429 评估记录</h3>
-<p>展示采用 P429 原结构续训第 2 轮的固定权重。P609 对原 24 例开发验证重新推理，逐例核对的 TP、FP 和 FN 像素数与原始评估一致。</p>
+<p>展示采用 P429 原结构续训第 2 轮的固定权重。P609 对原 24 例开发验证重新推理，逐例像素数与原始评估一致。页面指标已从 P429 和 P33 的逐例记录重新汇总。4 个 P429 验证示例的边界指标也从保存的掩膜独立复算。</p>
 </section>
 </main>
 <dialog id="roi-viewer" aria-labelledby="roi-viewer-title">
